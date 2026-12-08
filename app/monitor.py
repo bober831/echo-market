@@ -4,7 +4,7 @@ import logging
 import os
 import time
 
-from telegram.error import Forbidden, NetworkError, RetryAfter, TimedOut
+from telegram.error import BadRequest, Forbidden, NetworkError, RetryAfter, TimedOut
 from app.filters import matches
 from app.sources import JsonFeedSource
 
@@ -69,6 +69,13 @@ async def _send_one(bot, store, limiter, chat_id, text):
             await asyncio.to_thread(store.disable_user_filters, chat_id)
             log.info("Disabled filters for blocked or unavailable chat %s", chat_id)
             return False
+        except BadRequest as exc:
+            if "chat not found" in str(exc).casefold():
+                await asyncio.to_thread(store.disable_user_filters, chat_id)
+                log.info("Disabled filters for missing chat %s", chat_id)
+            else:
+                log.warning("Telegram rejected notification for %s: %s", chat_id, exc)
+            return False
         except (TimedOut, NetworkError):
             await asyncio.sleep(2)
         except Exception:
@@ -83,7 +90,9 @@ async def monitor_loop(application, store):
     retention_days = max(1, int(os.getenv("RETENTION_DAYS", "30")))
     last_cleanup = 0.0
 
+    consecutive_errors = 0
     while True:
+        delay = interval
         try:
             items = await source.fetch()
             if not source.last_successful_sources:
@@ -140,14 +149,16 @@ async def monitor_loop(application, store):
             await asyncio.to_thread(store.set_monitor_value, "last_item_count", len(items))
             await asyncio.to_thread(store.set_monitor_value, "consecutive_errors", 0)
             await asyncio.to_thread(store.set_monitor_value, "last_error", "")
+            consecutive_errors = 0
         except asyncio.CancelledError:
             raise
         except Exception as exc:
             log.exception("Monitor cycle failed")
+            consecutive_errors += 1
+            delay = min(interval * (2 ** min(consecutive_errors - 1, 5)), 1800)
             try:
-                errors = int(await asyncio.to_thread(store.get_monitor_value, "consecutive_errors", "0")) + 1
-                await asyncio.to_thread(store.set_monitor_value, "consecutive_errors", errors)
+                await asyncio.to_thread(store.set_monitor_value, "consecutive_errors", consecutive_errors)
                 await asyncio.to_thread(store.set_monitor_value, "last_error", str(exc)[:500])
             except Exception:
                 log.exception("Could not update monitor state")
-        await asyncio.sleep(interval)
+        await asyncio.sleep(delay)
