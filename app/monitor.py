@@ -103,26 +103,19 @@ async def monitor_loop(application, store):
                 source_key = item.get("_source_key") or item.get("_source") or "unknown"
                 by_source.setdefault(source_key, []).append(item)
 
-            initialized_now = set()
-            for source_key in source.last_successful_sources:
-                initialized = await asyncio.to_thread(store.source_initialized, source_key)
-                if not initialized:
-                    for item in by_source.get(source_key, []):
-                        key = item.get("_key")
-                        if key:
-                            await asyncio.to_thread(store.remember_item, key, item)
-                            await asyncio.to_thread(store.record_price, key, item)
-                    await asyncio.to_thread(store.mark_source_initialized, source_key)
-                    initialized_now.add(source_key)
-                    log.info("Source %s initialized; existing listings saved without notifications", source_key)
+            initialized_now = {
+                source_key for source_key in source.last_successful_sources
+                if not await asyncio.to_thread(store.source_initialized, source_key)
+            }
+            new_keys = await asyncio.to_thread(store.process_items, items)
+            for source_key in initialized_now:
+                await asyncio.to_thread(store.mark_source_initialized, source_key)
+                log.info("Источник %s инициализирован; текущие лоты сохранены без уведомлений", source_key)
 
             for item in items:
                 key = item.get("_key")
-                if not key or (item.get("_source_key") or item.get("_source")) in initialized_now:
-                    continue
-                is_new = await asyncio.to_thread(store.remember_item, key, item)
-                await asyncio.to_thread(store.record_price, key, item)
-                if not is_new:
+                source_key = item.get("_source_key") or item.get("_source")
+                if not key or key not in new_keys or source_key in initialized_now:
                     continue
 
                 matches_by_user = {}
