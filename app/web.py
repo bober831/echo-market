@@ -30,7 +30,7 @@ def validate_init_data(init_data: str, bot_token: str):
 
 @web.middleware
 async def auth_middleware(request, handler):
-    if request.path == "/health":
+    if request.path in ("/", "/health"):
         return await handler(request)
     token = os.getenv("BOT_TOKEN", "").strip()
     init_data = request.headers.get("X-Telegram-Init-Data", "")
