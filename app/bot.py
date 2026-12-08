@@ -49,7 +49,7 @@ async def addfilter(update: Update, context: ContextTypes.DEFAULT_TYPE):
             'Чтобы создать фильтр, отправь JSON.\nПример: /addfilter {"collection":"Example","price__max":25}'
         )
         return
-    if len(raw.encode("utf-8")) > 12000:
+    if len(raw) > 12000:
         await update.message.reply_text("❌ Условия фильтра превышают лимит 12000 байт.")
         return
     try:
