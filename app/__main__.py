@@ -16,6 +16,9 @@ async def main():
     if not token:
         raise RuntimeError('BOT_TOKEN is missing; configure it in the environment.')
     logging.basicConfig(level=os.getenv('LOG_LEVEL', 'INFO').upper(), format='%(asctime)s %(levelname)s %(name)s: %(message)s')
+    # httpx logs full Telegram Bot API URLs, which contain the bot token.
+    logging.getLogger('httpx').setLevel(logging.WARNING)
+    logging.getLogger('httpcore').setLevel(logging.WARNING)
     store = Store(os.getenv('DATABASE_PATH', './data/echo_market.db'))
     store.initialize()
     app = Application.builder().token(token).build()
