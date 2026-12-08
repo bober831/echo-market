@@ -1,7 +1,7 @@
 import json
 import os
 
-from telegram import Update
+from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
 from telegram.ext import Application, CommandHandler, ContextTypes
 
 HELP = """🎁 Echo Market
@@ -30,7 +30,12 @@ def db(context):
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     db(context).ensure_user(update.effective_user.id)
-    await update.message.reply_text(HELP, parse_mode="HTML")
+    miniapp_url = os.getenv("MINI_APP_URL", "").strip()
+    if miniapp_url:
+        keyboard = InlineKeyboardMarkup([[InlineKeyboardButton("⚙️ Открыть настройки фильтров", web_app=WebAppInfo(url=miniapp_url))]])
+        await update.message.reply_text(HELP, parse_mode="HTML", reply_markup=keyboard)
+    else:
+        await update.message.reply_text(HELP, parse_mode="HTML")
 
 
 async def addfilter(update: Update, context: ContextTypes.DEFAULT_TYPE):
