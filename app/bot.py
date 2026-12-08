@@ -1,48 +1,130 @@
-import json,os
-from telegram import Update
-from telegram.ext import Application,CommandHandler,ContextTypes
-HELP='''Echo Market commands:
-/addfilter {JSON} — add a partial filter
-/filters — list your filters
-/deletefilter ID — delete a filter
-/pause ID and /resume ID — control a filter
-/status — bot and feed status
-/analytics — collected market observations
+import json
+import os
 
-Example: /addfilter {"collection":"Example","price__max":25,"attributes.rarity":"rare"}
-Operators: __min, __max, __in, __not_in, __contains, __not. Nested fields use dots.'''
-def db(context): return context.application.bot_data['store']
-async def start(update:Update,context:ContextTypes.DEFAULT_TYPE):
-    db(context).ensure_user(update.effective_user.id); await update.message.reply_text('🎁 Echo Market\n\n'+HELP)
-async def addfilter(update:Update,context:ContextTypes.DEFAULT_TYPE):
-    raw=update.message.text.partition(' ')[2].strip()
+from telegram import Update
+from telegram.ext import Application, CommandHandler, ContextTypes
+
+HELP = """🎁 Echo Market
+
+/addfilter {JSON} — создать фильтр
+/filters — показать ваши фильтры
+/deletefilter ID — удалить фильтр
+/pause ID — приостановить фильтр
+/resume ID — включить фильтр
+/status — состояние мониторинга
+/analytics — собранная статистика
+
+Пример:
+<code>/addfilter {"collection":"Example","price__max":25}</code>
+
+Можно указывать только нужные поля. Несколько фильтров работают независимо.
+
+Операторы: __min, __max, __in, __not_in, __contains, __not.
+Вложенные поля: attributes.rarity.
+"""
+
+
+def db(context):
+    return context.application.bot_data["store"]
+
+
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    db(context).ensure_user(update.effective_user.id)
+    await update.message.reply_text(HELP, parse_mode="HTML")
+
+
+async def addfilter(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    raw = update.message.text.partition(" ")[2].strip()
+    if not raw:
+        await update.message.reply_text(
+            "Чтобы создать фильтр, отправь команду вместе с JSON.\n\n"
+            'Например:\n/addfilter {"collection":"Example","price__max":25}\n\n'
+            "Можно указать только один параметр или несколько. "
+            "Если хочешь, создай несколько отдельных фильтров."
+        )
+        return
+
     try:
-        criteria=json.loads(raw)
-        if not isinstance(criteria,dict) or not criteria: raise ValueError('Expected a non-empty JSON object')
-        name=str(criteria.pop('name','Filter '+str(len(db(context).list_filters(update.effective_user.id))+1)))
-        fid=db(context).add_filter(update.effective_user.id,name,criteria)
-        await update.message.reply_text(f'✅ Filter {name} added. ID: {fid}')
-    except Exception as exc: await update.message.reply_text('Could not add filter: '+str(exc))
-async def filters_cmd(update:Update,context:ContextTypes.DEFAULT_TYPE):
-    rows=db(context).list_filters(update.effective_user.id)
-    if not rows: await update.message.reply_text('No filters yet. Use /addfilter.'); return
-    lines=['Your filters:']
-    for r in rows: lines.append(f"#{r['id']} {r['name']} — {'active' if r['enabled'] else 'paused'}\n{r['criteria']}")
-    await update.message.reply_text('\n\n'.join(lines))
-async def toggle(update,context,enabled):
-    if not context.args or not context.args[0].isdigit(): await update.message.reply_text('Specify filter ID.'); return
-    ok=db(context).set_filter_enabled(update.effective_user.id,int(context.args[0]),enabled)
-    await update.message.reply_text('Done.' if ok else 'Filter not found.')
-async def pause(update,context): await toggle(update,context,False)
-async def resume(update,context): await toggle(update,context,True)
-async def deletefilter(update,context):
-    if not context.args or not context.args[0].isdigit(): await update.message.reply_text('Specify filter ID.'); return
-    ok=db(context).delete_filter(update.effective_user.id,int(context.args[0])); await update.message.reply_text('Deleted.' if ok else 'Filter not found.')
-async def status(update,context):
-    await update.message.reply_text('Bot process is running. JSON feeds: '+('configured' if os.getenv('FEED_URLS','').strip() else 'not configured; no new listings can be detected yet.'))
-async def analytics(update,context):
-    total,priced,rows=db(context).analytics(); lines=['Market observations',f'Unique items: {total}',f'Price observations: {priced}']
-    for r in rows: lines.append(f'{r[0] or "unknown currency"}: min {r[2]:g}, avg {r[3]:.2f}, max {r[4]:g} ({r[1]} records)')
-    await update.message.reply_text('\n'.join(lines))
-def register_handlers(app:Application):
-    for name,callback in [('start',start),('help',start),('addfilter',addfilter),('filters',filters_cmd),('deletefilter',deletefilter),('pause',pause),('resume',resume),('status',status),('analytics',analytics)]: app.add_handler(CommandHandler(name,callback))
+        criteria = json.loads(raw)
+        if not isinstance(criteria, dict) or not criteria:
+            raise ValueError("Нужен непустой JSON-объект.")
+        name = str(criteria.pop("name", f"Фильтр {len(db(context).list_filters(update.effective_user.id)) + 1}"))
+        if not criteria:
+            raise ValueError("Добавь хотя бы одно условие фильтра.")
+        fid = db(context).add_filter(update.effective_user.id, name, criteria)
+        await update.message.reply_text(f"✅ Фильтр «{name}» создан. ID: {fid}\nУсловия: {json.dumps(criteria, ensure_ascii=False)}")
+    except json.JSONDecodeError:
+        await update.message.reply_text(
+            "❌ Не удалось прочитать JSON. Проверь кавычки и скобки.\n"
+            'Пример:\n/addfilter {"collection":"Example","price__max":25}'
+        )
+    except (ValueError, TypeError) as exc:
+        await update.message.reply_text(f"❌ {exc}")
+
+
+async def filters_cmd(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    rows = db(context).list_filters(update.effective_user.id)
+    if not rows:
+        await update.message.reply_text("Фильтров пока нет. Создай первый: /addfilter")
+        return
+    lines = ["🔎 Твои фильтры:"]
+    for row in rows:
+        state = "🟢 активен" if row["enabled"] else "⏸ на паузе"
+        lines.append(f"#{row['id']} · {row['name']} · {state}\n{row['criteria']}")
+    await update.message.reply_text("\n\n".join(lines))
+
+
+async def toggle(update: Update, context: ContextTypes.DEFAULT_TYPE, enabled: bool):
+    if not context.args or not context.args[0].isdigit():
+        command = "/resume ID" if enabled else "/pause ID"
+        await update.message.reply_text(
+            f"Укажи ID фильтра: {command}\n\nСписок твоих фильтров: /filters"
+        )
+        return
+    ok = db(context).set_filter_enabled(update.effective_user.id, int(context.args[0]), enabled)
+    if ok:
+        await update.message.reply_text("✅ Фильтр включён." if enabled else "⏸ Фильтр приостановлен.")
+    else:
+        await update.message.reply_text("Фильтр с таким ID не найден. Посмотри список: /filters")
+
+
+async def pause(update, context):
+    await toggle(update, context, False)
+
+
+async def resume(update, context):
+    await toggle(update, context, True)
+
+
+async def deletefilter(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not context.args or not context.args[0].isdigit():
+        await update.message.reply_text("Укажи ID: /deletefilter ID\nСписок фильтров: /filters")
+        return
+    ok = db(context).delete_filter(update.effective_user.id, int(context.args[0]))
+    await update.message.reply_text("🗑 Фильтр удалён." if ok else "Фильтр с таким ID не найден.")
+
+
+async def status(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    configured = bool(os.getenv("FEED_URLS", "").strip())
+    message = "🟢 Бот работает."
+    message += "\nИсточники JSON: подключены." if configured else "\n⚠️ Источники данных ещё не подключены. Новые подарки пока не отслеживаются."
+    await update.message.reply_text(message)
+
+
+async def analytics(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    total, priced, rows = db(context).analytics()
+    lines = ["📊 Рыночная статистика", f"Уникальных предметов: {total}", f"Наблюдений с ценой: {priced}"]
+    for row in rows:
+        lines.append(f"{row[0] or 'валюта не указана'}: минимум {row[2]:g}, средняя {row[3]:.2f}, максимум {row[4]:g} ({row[1]} записей)")
+    await update.message.reply_text("\n".join(lines))
+
+
+def register_handlers(app: Application):
+    handlers = [
+        ("start", start), ("help", start), ("addfilter", addfilter),
+        ("filters", filters_cmd), ("deletefilter", deletefilter),
+        ("pause", pause), ("resume", resume), ("status", status),
+        ("analytics", analytics),
+    ]
+    for name, callback in handlers:
+        app.add_handler(CommandHandler(name, callback))
