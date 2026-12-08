@@ -76,12 +76,13 @@ def create_web_app(store):
     async def health(request):
         errors = await asyncio.to_thread(store.get_monitor_value, "consecutive_errors", "0")
         last = await asyncio.to_thread(store.get_monitor_value, "last_successful_poll", None)
-        ok = int(errors or 0) == 0 and last is not None
+        monitoring_ok = int(errors or 0) == 0 and last is not None
         return web.json_response({
-            "ok": ok,
+            "ok": True,
+            "monitoring_ok": monitoring_ok,
             "last_successful_poll": last,
             "consecutive_errors": int(errors or 0),
-        }, status=200 if ok else 503)
+        })
 
     async def catalog(request):
         try:
@@ -113,7 +114,10 @@ def create_web_app(store):
             validate_criteria(criteria)
         except (ValueError, TypeError) as exc:
             raise web.HTTPBadRequest(text=str(exc))
-        fid = await asyncio.to_thread(store.add_filter, request["user_id"], name, criteria)
+        try:
+            fid = await asyncio.to_thread(store.add_filter, request["user_id"], name, criteria)
+        except ValueError as exc:
+            raise web.HTTPBadRequest(text=str(exc))
         return web.json_response(
             {"id": fid, "name": name, "criteria": criteria, "enabled": True}, status=201
         )
