@@ -1,4 +1,5 @@
 import json
+import os
 import sqlite3
 from contextlib import closing
 from pathlib import Path
@@ -68,7 +69,13 @@ class Store:
 
     def add_filter(self, uid, name, criteria):
         self.ensure_user(uid)
+        limit = max(1, int(os.getenv("MAX_ACTIVE_FILTERS", "10")))
         def write(db):
+            active = db.execute(
+                "SELECT COUNT(*) FROM filters WHERE user_id=? AND enabled=1", (uid,)
+            ).fetchone()[0]
+            if active >= limit:
+                raise ValueError(f"Достигнут лимит активных фильтров: {limit}.")
             cur = db.execute(
                 "INSERT INTO filters(user_id,name,criteria) VALUES (?,?,?)",
                 (uid, name, json.dumps(criteria, ensure_ascii=False))
