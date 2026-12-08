@@ -169,6 +169,18 @@ class Store:
             return db.total_changes
         return self._execute(write)
 
+    def disable_user_filters(self, uid):
+        return self._execute(lambda db: db.execute(
+            "UPDATE filters SET enabled=0 WHERE user_id=?", (uid,)
+        ).rowcount)
+
+    def counts(self):
+        with closing(self.connect()) as db:
+            users = db.execute("SELECT COUNT(*) FROM users").fetchone()[0]
+            filters = db.execute("SELECT COUNT(*) FROM filters WHERE enabled=1").fetchone()[0]
+            items = db.execute("SELECT COUNT(*) FROM seen_items").fetchone()[0]
+            return {"users": users, "filters": filters, "items": items}
+
     def analytics(self):
         with closing(self.connect()) as db:
             total = db.execute("SELECT COUNT(*) FROM seen_items").fetchone()[0]
