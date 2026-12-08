@@ -8,9 +8,10 @@
 :root{color-scheme:dark;--bg:#0b1016;--panel:#141c25;--panel2:#1b2632;--line:#293746;--text:#f2f6fa;--muted:#9aa9b8;--accent:#35c9d0;--blue:#6c9cff;--red:#ff6b75}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));max-width:760px;margin:auto}
 header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}.brand{font-size:23px;font-weight:750;letter-spacing:-.5px}.sub{color:var(--muted);font-size:13px;margin-top:3px}.pill{border:1px solid var(--line);border-radius:20px;padding:7px 11px;color:var(--accent);font-size:12px}
-h2{font-size:17px;margin:20px 0 12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;margin-bottom:12px}.field{margin-bottom:12px}.field label{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}.field input,.field textarea{width:100%;background:#0d141c;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:12px;font:inherit;outline:none}.field input:focus,.field textarea:focus{border-color:var(--accent)}.field textarea{min-height:94px;resize:vertical;font-family:ui-monospace,monospace;font-size:12px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:12px;padding:12px 15px;font:600 14px inherit;cursor:pointer}.primary{background:var(--accent);color:#062126;width:100%}.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}.danger{color:var(--red)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.actions .btn{flex:1}.filter-title{font-weight:700}.meta{color:var(--muted);font-size:12px;margin-top:5px;overflow-wrap:anywhere}.tag{display:inline-block;background:#202e3b;color:#b8cce0;border-radius:7px;padding:4px 7px;font-size:11px;margin:4px 4px 0 0}.switch{accent-color:var(--accent);width:18px;height:18px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.empty{text-align:center;color:var(--muted);padding:22px 8px}.hint{color:var(--muted);font-size:12px;line-height:1.5;margin-top:10px}.notice{padding:11px 13px;border-radius:11px;background:#142a30;color:#a5edf0;font-size:13px;margin-bottom:12px;display:none}.error{background:#321c24;color:#ffb7bf}.hidden{display:none!important}
-@media(min-width:600px){.grid3{grid-template-columns:repeat(3,1fr)}}
+h2{font-size:17px;margin:20px 0 12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;margin-bottom:12px}.field{margin-bottom:13px}.field label{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}.field input,.field textarea{width:100%;background:#0d141c;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:12px;font:inherit;outline:none}.field input:focus,.field textarea:focus{border-color:var(--accent)}.field textarea{min-height:94px;resize:vertical;font-family:ui-monospace,monospace;font-size:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:12px;padding:12px 15px;font:600 14px inherit;cursor:pointer}.primary{background:var(--accent);color:#062126;width:100%}.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}.danger{color:var(--red)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.actions .btn{flex:1}.filter-title{font-weight:700}.meta{color:var(--muted);font-size:12px;margin-top:5px;overflow-wrap:anywhere}.tag{display:inline-block;background:#202e3b;color:#b8cce0;border-radius:7px;padding:4px 7px;font-size:11px;margin:4px 4px 0 0}.switch{accent-color:var(--accent);width:18px;height:18px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.empty{text-align:center;color:var(--muted);padding:22px 8px}.hint{color:var(--muted);font-size:12px;line-height:1.5;margin-top:9px}.notice{padding:11px 13px;border-radius:11px;background:#142a30;color:#a5edf0;font-size:13px;margin-bottom:12px;display:none}.error{background:#321c24;color:#ffb7bf}.hidden{display:none!important}
+.catalog-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:5px 0 7px}.catalog-head label{margin:0}.catalog-count{font-size:11px;color:var(--muted)}.choice-list{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:180px;overflow:auto;padding:8px;background:#0d141c;border:1px solid var(--line);border-radius:11px}.choice{display:flex;align-items:flex-start;gap:7px;font-size:12px;line-height:1.35;color:var(--text);padding:5px 4px;overflow-wrap:anywhere}.choice input{accent-color:var(--accent);margin:1px 0 0;flex:0 0 auto}.choice-empty{grid-column:1/-1;color:var(--muted);font-size:12px;padding:7px}.catalog-search{margin-bottom:7px}.catalog-search input{padding:9px 10px;font-size:13px}.selected{color:var(--accent)}.footer{color:#738393;text-align:center;font-size:11px;margin:24px 0 5px}
+@media(min-width:600px){.choice-list{grid-template-columns:repeat(3,1fr)}}
 </style></head>
 <body>
 <header><div><div class="brand">🎁 Echo Market</div><div class="sub">Настройка мониторинга подарков</div></div><div class="pill">MINI APP</div></header>
@@ -18,33 +19,143 @@ h2{font-size:17px;margin:20px 0 12px}.card{background:var(--panel);border:1px so
 <section class="card" id="editor">
 <div class="row"><h2 id="formTitle" style="margin:0 0 14px">Создать фильтр</h2><span class="pill">Гибкие условия</span></div>
 <div class="field"><label>Название фильтра</label><input id="name" maxlength="60" placeholder="Например, Редкие подарки"></div>
-<div class="grid">
-<div class="field"><label>Коллекция</label><input id="collection" placeholder="Любая коллекция"></div>
-<div class="field"><label>Модель</label><input id="model" placeholder="Например, Gold"></div>
-<div class="field"><label>Фон</label><input id="backdrop" placeholder="Например, Black"></div>
-<div class="field"><label>Символ</label><input id="symbol" placeholder="Любой"></div>
-<div class="field"><label>Цена от</label><input id="priceMin" type="number" min="0" step="any" placeholder="Не ограничивать"></div>
-<div class="field"><label>Цена до</label><input id="priceMax" type="number" min="0" step="any" placeholder="Не ограничивать"></div>
+<div class="field">
+  <div class="catalog-head"><label>🎁 Подарок — можно выбрать несколько</label><span id="giftCount" class="catalog-count">каталог…</span></div>
+  <div class="catalog-search"><input id="giftSearch" type="search" placeholder="Найти подарок…"></div>
+  <div id="giftOptions" class="choice-list"><div class="choice-empty">Загрузка каталога подарков…</div></div>
 </div>
-<div class="field"><label>Дополнительные условия (JSON)</label><textarea id="advanced" spellcheck="false" placeholder='{"attributes.rarity":"rare","model__in":["Gold","Blue"]}'></textarea></div>
-<div class="hint">Заполняй только нужные поля. Можно создать сколько угодно отдельных фильтров. Дополнительные поля поддерживают операторы __min, __max, __in, __not_in, __contains и вложенные поля через точку.</div>
+<div class="field">
+  <div class="catalog-head"><label>Модель</label><span id="modelCount" class="catalog-count">выбери подарок</span></div>
+  <div class="catalog-search"><input id="modelSearch" type="search" placeholder="Найти модель…" disabled></div>
+  <div id="modelOptions" class="choice-list"><div class="choice-empty">Сначала выбери подарок</div></div>
+</div>
+<div class="field">
+  <div class="catalog-head"><label>Фон</label><span id="backdropCount" class="catalog-count">выбери подарок</span></div>
+  <div class="catalog-search"><input id="backdropSearch" type="search" placeholder="Найти фон…" disabled></div>
+  <div id="backdropOptions" class="choice-list"><div class="choice-empty">Сначала выбери подарок</div></div>
+</div>
+<div class="field">
+  <div class="catalog-head"><label>Узор / символ</label><span id="symbolCount" class="catalog-count">выбери подарок</span></div>
+  <div class="catalog-search"><input id="symbolSearch" type="search" placeholder="Найти узор…" disabled></div>
+  <div id="symbolOptions" class="choice-list"><div class="choice-empty">Сначала выбери подарок</div></div>
+</div>
+<div class="grid">
+  <div class="field"><label>Цена от</label><input id="priceMin" type="number" min="0" step="any" placeholder="Без ограничения"></div>
+  <div class="field"><label>Цена до</label><input id="priceMax" type="number" min="0" step="any" placeholder="Без ограничения"></div>
+</div>
+<div class="field"><label>Дополнительные условия (JSON)</label><textarea id="advanced" spellcheck="false" placeholder='{"attributes.rarity":"rare"}'></textarea></div>
+<div class="hint">Все параметры необязательные. Можно выбрать только подарок или собрать комбинацию из нескольких подарков, моделей, фонов и узоров. Варианты атрибутов подгружаются для выбранных подарков. Дополнительные условия поддерживают __min, __max, __in, __not_in, __contains и __not.</div>
 <div class="actions"><button class="btn primary" id="save">＋ Сохранить фильтр</button><button class="btn secondary hidden" id="cancel">Отмена</button></div>
 </section>
 <h2>Мои фильтры <span id="count" class="pill">0</span></h2>
 <div id="filters"><div class="empty">Загрузка фильтров…</div></div>
+<div class="footer">Каталог атрибутов: @GiftChanges · Спасибо за API</div>
 <script>
 const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
-const $=id=>document.getElementById(id);let editing=null,items=[];
-function notice(msg,error=false){const n=$("notice");n.textContent=msg;n.className="notice"+(error?" error":"");n.style.display="block";setTimeout(()=>n.style.display="none",3500)}
+const $=id=>document.getElementById(id);
+let editing=null,items=[],catalog=[],selected={gift:[],model:[],backdrop:[],symbol:[]},attributes={models:[],backdrops:[],symbols:[]},attributeRequest=0;
+function notice(msg,error=false){const n=$("notice");n.textContent=msg;n.className="notice"+(error?" error":"");n.style.display="block";setTimeout(()=>n.style.display="none",4000)}
 async function api(path,opts={}){const r=await fetch(path,{...opts,headers:{"Content-Type":"application/json","X-Telegram-Init-Data":tg?.initData||"",...(opts.headers||{})}});if(!r.ok){let t=await r.text();throw new Error(t||"Ошибка запроса");}return r.status===204?null:r.json()}
-function getCriteria(){const c={};for(const [id,key] of [["collection","collection"],["model","model"],["backdrop","backdrop"],["symbol","symbol"]]){const v=$(id).value.trim();if(v)c[key]=v}if($("priceMin").value!=="")c.price__min=Number($("priceMin").value);if($("priceMax").value!=="")c.price__max=Number($("priceMax").value);const raw=$("advanced").value.trim();if(raw){const extra=JSON.parse(raw);if(!extra||Array.isArray(extra)||typeof extra!=="object")throw new Error("Дополнительные условия должны быть JSON-объектом");Object.assign(c,extra)}if(!Object.keys(c).length)throw new Error("Добавь хотя бы одно условие");return c}
-function reset(){editing=null;["name","collection","model","backdrop","symbol","priceMin","priceMax","advanced"].forEach(x=>$(x).value="");$("formTitle").textContent="Создать фильтр";$("save").textContent="＋ Сохранить фильтр";$("cancel").classList.add("hidden")}
-function edit(item){editing=item.id;$("name").value=item.name;$("collection").value=item.criteria.collection||"";$("model").value=item.criteria.model||"";$("backdrop").value=item.criteria.backdrop||"";$("symbol").value=item.criteria.symbol||"";$("priceMin").value=item.criteria.price__min??"";$("priceMax").value=item.criteria.price__max??"";const extra={...item.criteria};["collection","model","backdrop","symbol","price__min","price__max"].forEach(k=>delete extra[k]);$("advanced").value=Object.keys(extra).length?JSON.stringify(extra,null,2):"";$("formTitle").textContent="Изменить фильтр #"+item.id;$("save").textContent="Сохранить изменения";$("cancel").classList.remove("hidden");$("editor").scrollIntoView({behavior:"smooth"})}
-function render(){ $("count").textContent=items.length;if(!items.length){$("filters").innerHTML='<div class="card empty">Пока нет фильтров. Создай первый выше 👆</div>';return} $("filters").innerHTML=items.map(x=>{const tags=Object.entries(x.criteria).map(([k,v])=>'<span class="tag">'+esc(k)+': '+esc(Array.isArray(v)?v.join(", "):String(v))+'</span>').join("");return '<div class="card"><div class="row"><div><div class="filter-title">#'+x.id+' · '+esc(x.name)+'</div><div class="meta">'+(x.enabled?'🟢 Активен':'⏸ Приостановлен')+'</div></div><input class="switch" type="checkbox" '+(x.enabled?'checked':'')+' aria-label="Активность" onchange="toggle('+x.id+',this.checked)"></div><div>'+tags+'</div><div class="actions"><button class="btn secondary" onclick="editById('+x.id+')">Изменить</button><button class="btn secondary danger" onclick="removeFilter('+x.id+')">Удалить</button></div></div>'}).join("")}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-window.editById=id=>edit(items.find(x=>x.id===id));window.toggle=async(id,enabled)=>{try{await api("/api/filters/"+id,{method:"PATCH",body:JSON.stringify({enabled})});await load()}catch(e){notice(e.message,true);load()}};window.removeFilter=async id=>{if(!confirm("Удалить фильтр #"+id+"?"))return;try{await api("/api/filters/"+id,{method:"DELETE"});if(editing===id)reset();await load();notice("Фильтр удалён")}catch(e){notice(e.message,true)}};
+function normalizeList(v){if(v==null)return [];return Array.isArray(v)?v.map(String):[String(v)]}
+function setSelected(key,values){selected[key]=[...new Set(normalizeList(values))]}
+function renderChoices(key,values,searchId,containerId,countId,disabled=false){
+  const q=$(searchId).value.trim().toLocaleLowerCase();
+  const all=[...new Set(values||[])].sort((a,b)=>a.localeCompare(b));
+  const filtered=q?all.filter(x=>x.toLocaleLowerCase().includes(q)):all;
+  $(searchId).disabled=disabled;
+  $(countId).textContent=disabled?"выбери подарок":(selected[key].length?"выбрано: "+selected[key].length:"вариантов: "+all.length);
+  const box=$(containerId);
+  if(disabled){box.innerHTML='<div class="choice-empty">Сначала выбери подарок</div>';return}
+  if(!filtered.length){box.innerHTML='<div class="choice-empty">'+(all.length?"Ничего не найдено":"Для выбранных подарков нет данных")+'</div>';return}
+  box.innerHTML=filtered.map((v,i)=>'<label class="choice"><input type="checkbox" data-key="'+key+'" value="'+esc(v)+'" '+(selected[key].includes(v)?'checked':'')+'><span>'+esc(v)+'</span></label>').join("");
+}
+function renderGiftChoices(){
+  const q=$("giftSearch").value.trim().toLocaleLowerCase();
+  const list=catalog.filter(x=>x.name.toLocaleLowerCase().includes(q));
+  $("giftCount").textContent=catalog.length?("всего: "+catalog.length+" · выбрано: "+selected.gift.length):"каталог недоступен";
+  $("giftOptions").innerHTML=list.length?list.map(x=>'<label class="choice"><input type="checkbox" data-key="gift" value="'+esc(x.name)+'" '+(selected.gift.includes(x.name)?'checked':'')+'><span>'+esc(x.name)+(x.collectible?' ✨':'')+'</span></label>').join(""):'<div class="choice-empty">Подарки не найдены</div>';
+}
+async function loadAttributes(){
+  const request=++attributeRequest;
+  const gifts=[...selected.gift];
+  if(!gifts.length){attributes={models:[],backdrops:[],symbols:[]};["model","backdrop","symbol"].forEach(k=>renderChoices(k,[],k+"Search",k+"Options",k+"Count",true));return}
+  ["model","backdrop","symbol"].forEach(k=>{$(k+"Search").disabled=false;$(k+"Options").innerHTML='<div class="choice-empty">Загрузка вариантов…</div>';$(k+"Count").textContent="загрузка…"});
+  const results=await Promise.all(gifts.map(async gift=>{try{return await api("/api/catalog/"+encodeURIComponent(gift))}catch(_){return {models:[],backdrops:[],symbols:[]}}}));
+  if(request!==attributeRequest)return;
+  attributes={
+    models:[...new Set(results.flatMap(x=>x.models||[]))],
+    backdrops:[...new Set(results.flatMap(x=>x.backdrops||[]))],
+    symbols:[...new Set(results.flatMap(x=>x.symbols||[]))]
+  };
+  ["model","backdrop","symbol"].forEach(k=>renderChoices(k,attributes[k+"s"],k+"Search",k+"Options",k+"Count"));
+}
+function onChoiceChange(e){
+  const input=e.target;if(input.tagName!=="INPUT"||input.type!=="checkbox")return;
+  const key=input.dataset.key;if(!key)return;
+  if(input.checked){if(!selected[key].includes(input.value))selected[key].push(input.value)}
+  else selected[key]=selected[key].filter(x=>x!==input.value);
+  if(key==="gift"){renderGiftChoices();loadAttributes().catch(e=>notice(e.message,true))}
+  else renderChoices(key,attributes[key+"s"],key+"Search",key+"Options",key+"Count");
+}
+["giftOptions","modelOptions","backdropOptions","symbolOptions"].forEach(id=>$(id).addEventListener("change",onChoiceChange));
+$("giftSearch").addEventListener("input",renderGiftChoices);
+["model","backdrop","symbol"].forEach(k=>$ (k+"Search").addEventListener("input",()=>renderChoices(k,attributes[k+"s"],k+"Search",k+"Options",k+"Count")));
+async function loadCatalog(){
+  try{const data=await api("/api/catalog");catalog=data.gifts||[];renderGiftChoices()}
+  catch(e){$("giftOptions").innerHTML='<div class="choice-empty">Не удалось загрузить каталог. '+esc(e.message)+'</div>';$("giftCount").textContent="ошибка"}
+}
+function criteriaValues(criteria,key,legacyKey){
+  if(criteria[key+"__in"]!==undefined)return normalizeList(criteria[key+"__in"]);
+  if(criteria[legacyKey]!==undefined)return normalizeList(criteria[legacyKey]);
+  return [];
+}
+function getCriteria(){
+  const c={};
+  if(selected.gift.length)c.collection__in=[...selected.gift];
+  if(selected.model.length)c.model__in=[...selected.model];
+  if(selected.backdrop.length)c.backdrop__in=[...selected.backdrop];
+  if(selected.symbol.length)c.symbol__in=[...selected.symbol];
+  if($("priceMin").value!=="")c.price__min=Number($("priceMin").value);
+  if($("priceMax").value!=="")c.price__max=Number($("priceMax").value);
+  const raw=$("advanced").value.trim();
+  if(raw){const extra=JSON.parse(raw);if(!extra||Array.isArray(extra)||typeof extra!=="object")throw new Error("Дополнительные условия должны быть JSON-объектом");Object.assign(c,extra)}
+  if(!Object.keys(c).length)throw new Error("Выбери хотя бы одно условие");
+  return c;
+}
+function reset(){
+  editing=null;["name","priceMin","priceMax","advanced","giftSearch","modelSearch","backdropSearch","symbolSearch"].forEach(x=>$(x).value="");
+  setSelected("gift",[]);setSelected("model",[]);setSelected("backdrop",[]);setSelected("symbol",[]);
+  attributes={models:[],backdrops:[],symbols:[]};renderGiftChoices();loadAttributes();
+  $("formTitle").textContent="Создать фильтр";$("save").textContent="＋ Сохранить фильтр";$("cancel").classList.add("hidden");
+}
+async function edit(item){
+  editing=item.id;const c=item.criteria||{};
+  $("name").value=item.name;
+  setSelected("gift",criteriaValues(c,"collection","collection"));
+  setSelected("model",criteriaValues(c,"model","model"));
+  setSelected("backdrop",criteriaValues(c,"backdrop","backdrop"));
+  setSelected("symbol",criteriaValues(c,"symbol","symbol"));
+  $("priceMin").value=c.price__min??"";$("priceMax").value=c.price__max??"";
+  const extra={...c};["collection","collection__in","model","model__in","backdrop","backdrop__in","symbol","symbol__in","price__min","price__max"].forEach(k=>delete extra[k]);
+  $("advanced").value=Object.keys(extra).length?JSON.stringify(extra,null,2):"";
+  renderGiftChoices();await loadAttributes();
+  ["model","backdrop","symbol"].forEach(k=>renderChoices(k,attributes[k+"s"],k+"Search",k+"Options",k+"Count"));
+  $("formTitle").textContent="Изменить фильтр #"+item.id;$("save").textContent="Сохранить изменения";$("cancel").classList.remove("hidden");$("editor").scrollIntoView({behavior:"smooth"});
+}
+function render(){
+  $("count").textContent=items.length;
+  if(!items.length){$("filters").innerHTML='<div class="card empty">Пока нет фильтров. Создай первый выше 👆</div>';return}
+  $("filters").innerHTML=items.map(x=>{
+    const tags=Object.entries(x.criteria).map(([k,v])=>'<span class="tag">'+esc(k)+': '+esc(Array.isArray(v)?v.join(", "):String(v))+'</span>').join("");
+    return '<div class="card"><div class="row"><div><div class="filter-title">#'+x.id+' · '+esc(x.name)+'</div><div class="meta">'+(x.enabled?'🟢 Активен':'⏸ Приостановлен')+'</div></div><input class="switch" type="checkbox" '+(x.enabled?'checked':'')+' aria-label="Активность" onchange="toggle('+x.id+',this.checked)"></div><div>'+tags+'</div><div class="actions"><button class="btn secondary" onclick="editById('+x.id+')">Изменить</button><button class="btn secondary danger" onclick="removeFilter('+x.id+')">Удалить</button></div></div>';
+  }).join("");
+}
+window.editById=id=>edit(items.find(x=>x.id===id));
+window.toggle=async(id,enabled)=>{try{await api("/api/filters/"+id,{method:"PATCH",body:JSON.stringify({enabled})});await load()}catch(e){notice(e.message,true);load()}};
+window.removeFilter=async id=>{if(!confirm("Удалить фильтр #"+id+"?"))return;try{await api("/api/filters/"+id,{method:"DELETE"});if(editing===id)reset();await load();notice("Фильтр удалён")}catch(e){notice(e.message,true)}};
 async function load(){items=await api("/api/filters");render()}
 $("save").onclick=async()=>{try{const payload={name:$("name").value.trim()||"Мой фильтр",criteria:getCriteria()};if(editing)await api("/api/filters/"+editing,{method:"PUT",body:JSON.stringify(payload)});else await api("/api/filters",{method:"POST",body:JSON.stringify(payload)});reset();await load();notice("Фильтр сохранён")}catch(e){notice(e.message,true)}};
 $("cancel").onclick=reset;
-load().catch(e=>{$("filters").innerHTML='<div class="card empty">Не удалось открыть приложение: '+esc(e.message)+'<br><br>Открой его через кнопку в Telegram, а не обычной ссылкой.</div>';});
+Promise.all([loadCatalog(),load()]).catch(e=>notice(e.message,true));
 </script></body></html>
