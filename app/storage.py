@@ -27,6 +27,9 @@ class Store:
         with self.connect() as db: return db.execute('SELECT id,name,criteria,enabled FROM filters WHERE user_id=? ORDER BY id',(uid,)).fetchall()
     def all_enabled_filters(self):
         with self.connect() as db: return db.execute('SELECT id,user_id,name,criteria FROM filters WHERE enabled=1').fetchall()
+    def update_filter(self,uid,fid,name,criteria):
+        with self.connect() as db:
+            return db.execute('UPDATE filters SET name=?,criteria=? WHERE id=? AND user_id=?',(name,json.dumps(criteria,ensure_ascii=False),fid,uid)).rowcount>0
     def set_filter_enabled(self,uid,fid,enabled):
         with self.connect() as db: return db.execute('UPDATE filters SET enabled=? WHERE id=? AND user_id=?',(int(enabled),fid,uid)).rowcount>0
     def delete_filter(self,uid,fid):
