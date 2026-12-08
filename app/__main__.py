@@ -4,7 +4,7 @@ import os
 from dotenv import load_dotenv
 from aiohttp import web
 from telegram.ext import Application
-from app.bot import register_handlers
+from app.bot import register_handlers, register_commands
 from app.monitor import monitor_loop
 from app.storage import Store
 from app.web import create_web_app
@@ -30,7 +30,8 @@ async def main():
     await site.start()
     async with app:
         await app.start()
-        await app.updater.start_polling(allowed_updates=['message'])
+        await register_commands(app)
+        await app.updater.start_polling(allowed_updates=['message', 'callback_query'])
         task = asyncio.create_task(monitor_loop(app, store))
         try:
             await asyncio.Event().wait()
