@@ -4,10 +4,12 @@ import json
 import os
 import time
 from urllib.parse import parse_qsl
+import asyncio
 
 from aiohttp import web
 
 from app.catalog import get_gift_attributes, get_gifts
+from app.filters import validate_criteria
 
 
 def validate_init_data(init_data: str, bot_token: str):
@@ -17,7 +19,8 @@ def validate_init_data(init_data: str, bot_token: str):
         pairs = dict(parse_qsl(init_data, keep_blank_values=True))
         received_hash = pairs.pop("hash")
         auth_date = int(pairs.get("auth_date", "0"))
-        if time.time() - auth_date > 86400 or auth_date > time.time() + 60:
+        now = time.time()
+        if now - auth_date > 86400 or auth_date > now + 60:
             return None
         data_check = "\n".join(f"{k}={v}" for k, v in sorted(pairs.items()))
         secret = hmac.new(b"WebAppData", bot_token.encode(), hashlib.sha256).digest()
@@ -35,12 +38,32 @@ async def auth_middleware(request, handler):
     if request.path in ("/", "/health"):
         return await handler(request)
     token = os.getenv("BOT_TOKEN", "").strip()
-    init_data = request.headers.get("X-Telegram-Init-Data", "")
-    user_id = validate_init_data(init_data, token)
+    user_id = validate_init_data(request.headers.get("X-Telegram-Init-Data", ""), token)
     if not user_id:
-        raise web.HTTPUnauthorized(text="Open this Mini App from Telegram.")
+        raise web.HTTPUnauthorized(text="Открой Mini App через Telegram.")
     request["user_id"] = user_id
     return await handler(request)
+
+
+def _filter_id(request):
+    raw = request.match_info.get("filter_id", "")
+    try:
+        value = int(raw)
+        if value < 1:
+            raise ValueError
+        return value
+    except (TypeError, ValueError):
+        raise web.HTTPBadRequest(text="Некорректный ID фильтра.")
+
+
+async def _json_body(request):
+    try:
+        body = await request.json()
+    except (json.JSONDecodeError, ValueError):
+        raise web.HTTPBadRequest(text="Некорректный JSON.")
+    if not isinstance(body, dict):
+        raise web.HTTPBadRequest(text="Ожидается JSON-объект.")
+    return body
 
 
 def create_web_app(store):
@@ -51,7 +74,14 @@ def create_web_app(store):
         return web.FileResponse("web/index.html")
 
     async def health(request):
-        return web.json_response({"ok": True})
+        errors = await asyncio.to_thread(store.get_monitor_value, "consecutive_errors", "0")
+        last = await asyncio.to_thread(store.get_monitor_value, "last_successful_poll", None)
+        ok = int(errors or 0) == 0 and last is not None
+        return web.json_response({
+            "ok": ok,
+            "last_successful_poll": last,
+            "consecutive_errors": int(errors or 0),
+        }, status=200 if ok else 503)
 
     async def catalog(request):
         try:
@@ -69,53 +99,56 @@ def create_web_app(store):
             raise web.HTTPServiceUnavailable(text="Не удалось загрузить параметры подарка.")
 
     async def list_filters(request):
-        rows = store.list_filters(request["user_id"])
+        rows = await asyncio.to_thread(store.list_filters, request["user_id"])
         return web.json_response([{
             "id": row["id"], "name": row["name"],
             "criteria": json.loads(row["criteria"]), "enabled": bool(row["enabled"])
         } for row in rows])
 
     async def create_filter(request):
+        body = await _json_body(request)
+        name = str(body.get("name") or "Мой фильтр").strip()[:60] or "Мой фильтр"
+        criteria = body.get("criteria")
         try:
-            body = await request.json()
-            name = str(body.get("name") or "Мой фильтр").strip()[:60]
-            criteria = body.get("criteria")
-            if not isinstance(criteria, dict) or not criteria:
-                raise ValueError("Добавь хотя бы одно условие.")
-            if len(json.dumps(criteria, ensure_ascii=False)) > 12000:
-                raise ValueError("Слишком много условий.")
-            fid = store.add_filter(request["user_id"], name, criteria)
-            return web.json_response({"id": fid, "name": name, "criteria": criteria, "enabled": True}, status=201)
-        except (ValueError, TypeError, json.JSONDecodeError) as exc:
+            validate_criteria(criteria)
+        except (ValueError, TypeError) as exc:
             raise web.HTTPBadRequest(text=str(exc))
+        fid = await asyncio.to_thread(store.add_filter, request["user_id"], name, criteria)
+        return web.json_response(
+            {"id": fid, "name": name, "criteria": criteria, "enabled": True}, status=201
+        )
 
     async def update_filter(request):
-        fid = int(request.match_info["filter_id"])
+        fid = _filter_id(request)
+        body = await _json_body(request)
+        name = str(body.get("name") or "Мой фильтр").strip()[:60] or "Мой фильтр"
+        criteria = body.get("criteria")
         try:
-            body = await request.json()
-            name = str(body.get("name") or "Мой фильтр").strip()[:60]
-            criteria = body.get("criteria")
-            if not isinstance(criteria, dict) or not criteria:
-                raise ValueError("Добавь хотя бы одно условие.")
-            if len(json.dumps(criteria, ensure_ascii=False)) > 12000:
-                raise ValueError("Слишком много условий.")
-            if not store.update_filter(request["user_id"], fid, name, criteria):
-                raise web.HTTPNotFound(text="Фильтр не найден.")
-            return web.json_response({"ok": True})
-        except (ValueError, TypeError, json.JSONDecodeError) as exc:
+            validate_criteria(criteria)
+        except (ValueError, TypeError) as exc:
             raise web.HTTPBadRequest(text=str(exc))
+        ok = await asyncio.to_thread(
+            store.update_filter, request["user_id"], fid, name, criteria
+        )
+        if not ok:
+            raise web.HTTPNotFound(text="Фильтр не найден.")
+        return web.json_response({"ok": True})
 
     async def toggle_filter(request):
-        fid = int(request.match_info["filter_id"])
-        body = await request.json()
+        fid = _filter_id(request)
+        body = await _json_body(request)
         enabled = bool(body.get("enabled"))
-        if not store.set_filter_enabled(request["user_id"], fid, enabled):
+        ok = await asyncio.to_thread(
+            store.set_filter_enabled, request["user_id"], fid, enabled
+        )
+        if not ok:
             raise web.HTTPNotFound(text="Фильтр не найден.")
         return web.json_response({"ok": True, "enabled": enabled})
 
     async def delete_filter(request):
-        fid = int(request.match_info["filter_id"])
-        if not store.delete_filter(request["user_id"], fid):
+        fid = _filter_id(request)
+        ok = await asyncio.to_thread(store.delete_filter, request["user_id"], fid)
+        if not ok:
             raise web.HTTPNotFound(text="Фильтр не найден.")
         return web.json_response({"ok": True})
 
