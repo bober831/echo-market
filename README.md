@@ -40,3 +40,8 @@ FEED_URLS is a comma-separated list of HTTPS JSON endpoints. Each endpoint retur
 Only use sources whose terms permit automated polling. A Telegram gifts catalogue is not a complete secondary-market feed. Fragment and other marketplace adapters are not claimed to be active until their interfaces are verified. Analytics reflect only collected observations.
 
 Never commit tokens or private credentials.
+
+
+## Tests
+
+Install development dependencies with `pip install -r requirements-dev.txt`, then run `pytest`.
