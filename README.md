@@ -45,3 +45,5 @@ Never commit tokens or private credentials.
 ## Tests
 
 Install development dependencies with `pip install -r requirements-dev.txt`, then run `pytest`.
+
+`MAX_ACTIVE_FILTERS` controls the per-user active filter limit (default 10). `RETENTION_DAYS` controls stored listing and price-history retention (default 30).
