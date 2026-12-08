@@ -7,6 +7,8 @@ from urllib.parse import parse_qsl
 
 from aiohttp import web
 
+from app.catalog import get_gift_attributes, get_gifts
+
 
 def validate_init_data(init_data: str, bot_token: str):
     if not init_data or not bot_token:
@@ -51,6 +53,21 @@ def create_web_app(store):
     async def health(request):
         return web.json_response({"ok": True})
 
+    async def catalog(request):
+        try:
+            return web.json_response({"gifts": await get_gifts()})
+        except Exception:
+            raise web.HTTPServiceUnavailable(text="Не удалось загрузить каталог подарков. Попробуй позже.")
+
+    async def catalog_attributes(request):
+        try:
+            data = await get_gift_attributes(request.match_info["gift"])
+            return web.json_response(data)
+        except ValueError as exc:
+            raise web.HTTPNotFound(text=str(exc))
+        except Exception:
+            raise web.HTTPServiceUnavailable(text="Не удалось загрузить параметры подарка.")
+
     async def list_filters(request):
         rows = store.list_filters(request["user_id"])
         return web.json_response([{
@@ -80,6 +97,8 @@ def create_web_app(store):
             criteria = body.get("criteria")
             if not isinstance(criteria, dict) or not criteria:
                 raise ValueError("Добавь хотя бы одно условие.")
+            if len(json.dumps(criteria, ensure_ascii=False)) > 12000:
+                raise ValueError("Слишком много условий.")
             if not store.update_filter(request["user_id"], fid, name, criteria):
                 raise web.HTTPNotFound(text="Фильтр не найден.")
             return web.json_response({"ok": True})
@@ -102,6 +121,8 @@ def create_web_app(store):
 
     app.router.add_get("/", index)
     app.router.add_get("/health", health)
+    app.router.add_get("/api/catalog", catalog)
+    app.router.add_get("/api/catalog/{gift}", catalog_attributes)
     app.router.add_get("/api/filters", list_filters)
     app.router.add_post("/api/filters", create_filter)
     app.router.add_put("/api/filters/{filter_id}", update_filter)
