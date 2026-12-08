@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1016"><title>Echo Market</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#0b1016;--panel:#141c25;--panel2:#1b2632;--line:#293746;--text:#f2f6fa;--muted:#9aa9b8;--accent:#35c9d0;--blue:#6c9cff;--red:#ff6b75}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));max-width:760px;margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}.brand{font-size:23px;font-weight:750;letter-spacing:-.5px}.sub{color:var(--muted);font-size:13px;margin-top:3px}.pill{border:1px solid var(--line);border-radius:20px;padding:7px 11px;color:var(--accent);font-size:12px}
+h2{font-size:17px;margin:20px 0 12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;margin-bottom:12px}.field{margin-bottom:12px}.field label{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}.field input,.field textarea{width:100%;background:#0d141c;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:12px;font:inherit;outline:none}.field input:focus,.field textarea:focus{border-color:var(--accent)}.field textarea{min-height:94px;resize:vertical;font-family:ui-monospace,monospace;font-size:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:12px;padding:12px 15px;font:600 14px inherit;cursor:pointer}.primary{background:var(--accent);color:#062126;width:100%}.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}.danger{color:var(--red)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.actions .btn{flex:1}.filter-title{font-weight:700}.meta{color:var(--muted);font-size:12px;margin-top:5px;overflow-wrap:anywhere}.tag{display:inline-block;background:#202e3b;color:#b8cce0;border-radius:7px;padding:4px 7px;font-size:11px;margin:4px 4px 0 0}.switch{accent-color:var(--accent);width:18px;height:18px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.empty{text-align:center;color:var(--muted);padding:22px 8px}.hint{color:var(--muted);font-size:12px;line-height:1.5;margin-top:10px}.notice{padding:11px 13px;border-radius:11px;background:#142a30;color:#a5edf0;font-size:13px;margin-bottom:12px;display:none}.error{background:#321c24;color:#ffb7bf}.hidden{display:none!important}
+@media(min-width:600px){.grid3{grid-template-columns:repeat(3,1fr)}}
+</style></head>
+<body>
+<header><div><div class="brand">🎁 Echo Market</div><div class="sub">Настройка мониторинга подарков</div></div><div class="pill">MINI APP</div></header>
+<div id="notice" class="notice"></div>
+<section class="card" id="editor">
+<div class="row"><h2 id="formTitle" style="margin:0 0 14px">Создать фильтр</h2><span class="pill">Гибкие условия</span></div>
+<div class="field"><label>Название фильтра</label><input id="name" maxlength="60" placeholder="Например, Редкие подарки"></div>
+<div class="grid">
+<div class="field"><label>Коллекция</label><input id="collection" placeholder="Любая коллекция"></div>
+<div class="field"><label>Модель</label><input id="model" placeholder="Например, Gold"></div>
+<div class="field"><label>Фон</label><input id="backdrop" placeholder="Например, Black"></div>
+<div class="field"><label>Символ</label><input id="symbol" placeholder="Любой"></div>
+<div class="field"><label>Цена от</label><input id="priceMin" type="number" min="0" step="any" placeholder="Не ограничивать"></div>
+<div class="field"><label>Цена до</label><input id="priceMax" type="number" min="0" step="any" placeholder="Не ограничивать"></div>
+</div>
+<div class="field"><label>Дополнительные условия (JSON)</label><textarea id="advanced" spellcheck="false" placeholder='{"attributes.rarity":"rare","model__in":["Gold","Blue"]}'></textarea></div>
+<div class="hint">Заполняй только нужные поля. Можно создать сколько угодно отдельных фильтров. Дополнительные поля поддерживают операторы __min, __max, __in, __not_in, __contains и вложенные поля через точку.</div>
+<div class="actions"><button class="btn primary" id="save">＋ Сохранить фильтр</button><button class="btn secondary hidden" id="cancel">Отмена</button></div>
+</section>
+<h2>Мои фильтры <span id="count" class="pill">0</span></h2>
+<div id="filters"><div class="empty">Загрузка фильтров…</div></div>
+<script>
+const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
+const $=id=>document.getElementById(id);let editing=null,items=[];
+function notice(msg,error=false){const n=$("notice");n.textContent=msg;n.className="notice"+(error?" error":"");n.style.display="block";setTimeout(()=>n.style.display="none",3500)}
+async function api(path,opts={}){const r=await fetch(path,{...opts,headers:{"Content-Type":"application/json","X-Telegram-Init-Data":tg?.initData||"",...(opts.headers||{})}});if(!r.ok){let t=await r.text();throw new Error(t||"Ошибка запроса");}return r.status===204?null:r.json()}
+function getCriteria(){const c={};for(const [id,key] of [["collection","collection"],["model","model"],["backdrop","backdrop"],["symbol","symbol"]]){const v=$(id).value.trim();if(v)c[key]=v}if($("priceMin").value!=="")c.price__min=Number($("priceMin").value);if($("priceMax").value!=="")c.price__max=Number($("priceMax").value);const raw=$("advanced").value.trim();if(raw){const extra=JSON.parse(raw);if(!extra||Array.isArray(extra)||typeof extra!=="object")throw new Error("Дополнительные условия должны быть JSON-объектом");Object.assign(c,extra)}if(!Object.keys(c).length)throw new Error("Добавь хотя бы одно условие");return c}
+function reset(){editing=null;["name","collection","model","backdrop","symbol","priceMin","priceMax","advanced"].forEach(x=>$(x).value="");$("formTitle").textContent="Создать фильтр";$("save").textContent="＋ Сохранить фильтр";$("cancel").classList.add("hidden")}
+function edit(item){editing=item.id;$("name").value=item.name;$("collection").value=item.criteria.collection||"";$("model").value=item.criteria.model||"";$("backdrop").value=item.criteria.backdrop||"";$("symbol").value=item.criteria.symbol||"";$("priceMin").value=item.criteria.price__min??"";$("priceMax").value=item.criteria.price__max??"";const extra={...item.criteria};["collection","model","backdrop","symbol","price__min","price__max"].forEach(k=>delete extra[k]);$("advanced").value=Object.keys(extra).length?JSON.stringify(extra,null,2):"";$("formTitle").textContent="Изменить фильтр #"+item.id;$("save").textContent="Сохранить изменения";$("cancel").classList.remove("hidden");$("editor").scrollIntoView({behavior:"smooth"})}
+function render(){ $("count").textContent=items.length;if(!items.length){$("filters").innerHTML='<div class="card empty">Пока нет фильтров. Создай первый выше 👆</div>';return} $("filters").innerHTML=items.map(x=>{const tags=Object.entries(x.criteria).map(([k,v])=>'<span class="tag">'+esc(k)+': '+esc(Array.isArray(v)?v.join(", "):String(v))+'</span>').join("");return '<div class="card"><div class="row"><div><div class="filter-title">#'+x.id+' · '+esc(x.name)+'</div><div class="meta">'+(x.enabled?'🟢 Активен':'⏸ Приостановлен')+'</div></div><input class="switch" type="checkbox" '+(x.enabled?'checked':'')+' aria-label="Активность" onchange="toggle('+x.id+',this.checked)"></div><div>'+tags+'</div><div class="actions"><button class="btn secondary" onclick="editById('+x.id+')">Изменить</button><button class="btn secondary danger" onclick="removeFilter('+x.id+')">Удалить</button></div></div>'}).join("")}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+window.editById=id=>edit(items.find(x=>x.id===id));window.toggle=async(id,enabled)=>{try{await api("/api/filters/"+id,{method:"PATCH",body:JSON.stringify({enabled})});await load()}catch(e){notice(e.message,true);load()}};window.removeFilter=async id=>{if(!confirm("Удалить фильтр #"+id+"?"))return;try{await api("/api/filters/"+id,{method:"DELETE"});if(editing===id)reset();await load();notice("Фильтр удалён")}catch(e){notice(e.message,true)}};
+async function load(){items=await api("/api/filters");render()}
+$("save").onclick=async()=>{try{const payload={name:$("name").value.trim()||"Мой фильтр",criteria:getCriteria()};if(editing)await api("/api/filters/"+editing,{method:"PUT",body:JSON.stringify(payload)});else await api("/api/filters",{method:"POST",body:JSON.stringify(payload)});reset();await load();notice("Фильтр сохранён")}catch(e){notice(e.message,true)}};
+$("cancel").onclick=reset;
+load().catch(e=>{$("filters").innerHTML='<div class="card empty">Не удалось открыть приложение: '+esc(e.message)+'<br><br>Открой его через кнопку в Telegram, а не обычной ссылкой.</div>';});
+</script></body></html>
