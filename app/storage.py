@@ -138,6 +138,40 @@ class Store:
             return True
         return self._execute(write)
 
+    def process_items(self, items):
+        """Persist a whole polling batch in one SQLite transaction."""
+        new_keys = set()
+        def write(db):
+            for item in items:
+                key = item.get("_key")
+                if not key:
+                    continue
+                payload = json.dumps(item, ensure_ascii=False, default=str)
+                cur = db.execute(
+                    "INSERT OR IGNORE INTO seen_items(item_key,item_json) VALUES (?,?)",
+                    (key, payload)
+                )
+                if cur.rowcount == 1:
+                    new_keys.add(key)
+                else:
+                    db.execute("UPDATE seen_items SET item_json=? WHERE item_key=?", (payload, key))
+                try:
+                    price = float(item.get("price")) if item.get("price") is not None else None
+                except (TypeError, ValueError):
+                    price = None
+                currency = item.get("currency")
+                previous = db.execute(
+                    "SELECT price,currency FROM observations WHERE item_key=? ORDER BY id DESC LIMIT 1",
+                    (key,)
+                ).fetchone()
+                if not previous or previous["price"] != price or previous["currency"] != currency:
+                    db.execute(
+                        "INSERT INTO observations(item_key,price,currency) VALUES (?,?,?)",
+                        (key, price, currency)
+                    )
+        self._execute(write)
+        return new_keys
+
     def source_initialized(self, source_key):
         with closing(self.connect()) as db:
             return db.execute(
