@@ -2,10 +2,12 @@ import asyncio
 import logging
 import os
 from dotenv import load_dotenv
+from aiohttp import web
 from telegram.ext import Application
 from app.bot import register_handlers
 from app.monitor import monitor_loop
 from app.storage import Store
+from app.web import create_web_app
 
 load_dotenv()
 
@@ -19,6 +21,10 @@ async def main():
     app = Application.builder().token(token).build()
     app.bot_data['store'] = store
     register_handlers(app)
+    runner = web.AppRunner(create_web_app(store))
+    await runner.setup()
+    site = web.TCPSite(runner, '0.0.0.0', int(os.getenv('PORT', '8080')))
+    await site.start()
     async with app:
         await app.start()
         await app.updater.start_polling(allowed_updates=['message'])
@@ -30,6 +36,7 @@ async def main():
             await asyncio.gather(task, return_exceptions=True)
             await app.updater.stop()
             await app.stop()
+            await runner.cleanup()
 
 if __name__ == '__main__':
     asyncio.run(main())
