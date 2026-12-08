@@ -86,6 +86,8 @@ async def monitor_loop(application, store):
     while True:
         try:
             items = await source.fetch()
+            if not source.last_successful_sources:
+                raise RuntimeError("Нет доступных источников: проверь FEED_URLS и ответы JSON-лент.")
             filters = await asyncio.to_thread(store.all_enabled_filters)
             by_source = {}
             for item in items:
