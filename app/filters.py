@@ -24,7 +24,7 @@ def validate_criteria(criteria: Any) -> dict:
         encoded = json.dumps(criteria, ensure_ascii=False, allow_nan=False)
     except (TypeError, ValueError) as exc:
         raise ValueError("Условия фильтра должны содержать только обычные JSON-значения.") from exc
-    if len(encoded.encode("utf-8")) > MAX_CRITERIA_BYTES:
+    if len(encoded) > MAX_CRITERIA_BYTES:
         raise ValueError("Условия фильтра превышают лимит 12000 байт.")
     for raw, expected in criteria.items():
         if not isinstance(raw, str) or not raw.strip():
